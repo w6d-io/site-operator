@@ -99,14 +99,20 @@ func Hosts(site *authv1.Site, cfg *config.Config, zones []authv1.Zone) *Refusal 
 	return nil
 }
 
+var upstreamPath = regexp.MustCompile(`^(/[A-Za-z0-9._~@-]+)+$`)
+
 // Static checks a Site against the operator config and the Zones. It needs no network.
 func Static(site *authv1.Site, cfg *config.Config, zones []authv1.Zone) *Refusal {
 	if ref := Hosts(site, cfg, zones); ref != nil {
 		return ref
 	}
 	for i, u := range render.Upstreams(site) {
-		if url := render.UpstreamURL(u); !UpstreamAllowed(url, cfg) {
+		// The address is judged without its path; the path is literal segments only.
+		if url := render.UpstreamBase(u); !UpstreamAllowed(url, cfg) {
 			return refuse(ReasonUpstreamNotAllowed, "gate %q: upstream %q is not allowed", site.Spec.Gates[i].Name, url)
+		}
+		if u.Path != "" && !upstreamPath.MatchString(u.Path) {
+			return refuse(ReasonUpstreamNotAllowed, "gate %q: upstream path %q must be literal segments like /api/external", site.Spec.Gates[i].Name, u.Path)
 		}
 	}
 	for _, g := range site.Spec.Gates {

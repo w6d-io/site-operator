@@ -89,6 +89,11 @@ func TestStatic(t *testing.T) {
 		{"redis", func(s *authv1.Site) {
 			s.Spec.Upstream = authv1.Upstream{Service: "jinbe-redis", Namespace: "auth", Port: 80}
 		}, ReasonUpstreamNotAllowed},
+		{"upstream path", func(s *authv1.Site) { s.Spec.Upstream.Path = "/api/external" }, ""},
+		{"platform port behind a path", func(s *authv1.Site) {
+			s.Spec.Upstream = authv1.Upstream{Service: "policy", Namespace: "auth", Port: 8181, Path: "/v1/data"}
+		}, ReasonUpstreamNotAllowed},
+		{"upstream path not literal", func(s *authv1.Site) { s.Spec.Upstream.Path = "/api/../x?y" }, ReasonUpstreamNotAllowed},
 		{"gate upstream override", func(s *authv1.Site) {
 			s.Spec.Gates[0].Upstream = &authv1.Upstream{Service: "auth-postgresql", Namespace: "auth", Port: 5432}
 		}, ReasonUpstreamNotAllowed},

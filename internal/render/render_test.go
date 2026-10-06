@@ -197,6 +197,16 @@ func TestOathkeeperJSON(t *testing.T) {
 	}
 }
 
+func TestUpstreamURLWithPath(t *testing.T) {
+	u := authv1.Upstream{Service: "earnings", Namespace: "apps", Port: 8080, Path: "/api/external"}
+	if got := UpstreamURL(u); got != "http://earnings.apps.svc.cluster.local:8080/api/external" {
+		t.Fatalf("got %s", got)
+	}
+	if got := UpstreamBase(u); got != "http://earnings.apps.svc.cluster.local:8080" {
+		t.Fatalf("base: got %s", got)
+	}
+}
+
 func TestUpstreamURL(t *testing.T) {
 	if got := UpstreamURL(authv1.Upstream{Service: "a", Namespace: "b", Port: 443, Scheme: "https"}); got != "https://a.b.svc.cluster.local:443" {
 		t.Fatal(got)

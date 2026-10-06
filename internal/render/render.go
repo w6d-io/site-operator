@@ -74,6 +74,12 @@ type templated struct {
 
 // UpstreamURL renders the in-cluster URL of a structured upstream.
 func UpstreamURL(u authv1.Upstream) string {
+	return UpstreamBase(u) + u.Path
+}
+
+// UpstreamBase is the upstream without its path: what the allowed and denied
+// upstream patterns judge (a path never makes a platform address acceptable).
+func UpstreamBase(u authv1.Upstream) string {
 	scheme := u.Scheme
 	if scheme == "" {
 		scheme = "http"

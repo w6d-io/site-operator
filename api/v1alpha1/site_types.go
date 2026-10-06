@@ -56,6 +56,12 @@ type Upstream struct {
 	// +kubebuilder:validation:MaxLength=256
 	// +kubebuilder:validation:Pattern=`^/[^\s]*$`
 	StripPath string `json:"stripPath,omitempty"`
+	// Path is prepended to the request path after StripPath is removed, e.g. the service
+	// serves /api/external/... for the site's /api/v1/... Literal segments only.
+	// +optional
+	// +kubebuilder:validation:MaxLength=256
+	// +kubebuilder:validation:Pattern=`^(/[A-Za-z0-9._~@-]+)+$`
+	Path string `json:"path,omitempty"`
 }
 
 // Handler is one Oathkeeper pipeline handler with its per-rule config.

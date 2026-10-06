@@ -88,10 +88,10 @@ type Config struct {
 
 // Defaults for the dev environment; overridden per env by flags.
 const (
-	DefaultAllowedUpstream = `^https?://[a-z]([a-z0-9-]*[a-z0-9])?\.[a-z0-9]([a-z0-9-]*[a-z0-9])?\.svc\.cluster\.local:[0-9]{1,5}$`
+	DefaultAllowedUpstream = `^https?://[a-z]([a-z0-9-]*[a-z0-9])?\.[a-z0-9]([a-z0-9-]*[a-z0-9])?\.svc\.cluster\.local:[0-9]{1,5}(/[A-Za-z0-9._~@-]+)*$`
 	// DefaultDeniedUpstream refuses platform internals by service name and port:
 	// Kratos admin, OPA/OPAL, Redis, Postgres, the API server.
-	DefaultDeniedUpstream = `^https?://(([a-z0-9-]+-)?(kratos-admin|opa|opal-client|opal-server|redis|redis-master|postgres|postgresql|kubernetes)\.|[^/]*:(4434|8181|7002|6379|5432)$)`
+	DefaultDeniedUpstream = `^https?://(([a-z0-9-]+-)?(kratos-admin|opa|opal-client|opal-server|redis|redis-master|postgres|postgresql|kubernetes)\.|[^/]*:(4434|8181|7002|6379|5432)(/[^\s]*)?$)`
 )
 
 // routeDuration is the Gateway API duration format (GEP-2257).
