@@ -276,12 +276,14 @@ func (r *ZoneReconciler) SetupWithManager(mgr ctrl.Manager) error {
 		b = b.Watches(cert, handler.EnqueueRequestsFromMapFunc(r.zoneForChild))
 	}
 	if r.Config.EnableGatewayAPI {
-		ls := &unstructured.Unstructured{}
-		ls.SetGroupVersionKind(render.ListenerSetGVK)
 		gw := &unstructured.Unstructured{}
 		gw.SetGroupVersionKind(render.GatewayGVK)
-		b = b.Watches(ls, handler.EnqueueRequestsFromMapFunc(r.zoneForChild)).
-			Watches(gw, handler.EnqueueRequestsFromMapFunc(r.zonesForGateway))
+		b = b.Watches(gw, handler.EnqueueRequestsFromMapFunc(r.zonesForGateway))
+		if r.Config.EnableListenerSets {
+			ls := &unstructured.Unstructured{}
+			ls.SetGroupVersionKind(render.ListenerSetGVK)
+			b = b.Watches(ls, handler.EnqueueRequestsFromMapFunc(r.zoneForChild))
+		}
 	}
 	return b.Complete(r)
 }

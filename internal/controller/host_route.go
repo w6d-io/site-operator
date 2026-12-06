@@ -219,6 +219,9 @@ func (r *SiteReconciler) exactListener(ctx context.Context, zone *authv1.Zone, h
 	if n := listenerFor(gw, host); n != "" {
 		return "listener " + n + " of Gateway " + ref.Key(), nil
 	}
+	if !r.Config.EnableListenerSets {
+		return "", nil
+	}
 	sets := &unstructured.UnstructuredList{}
 	sets.SetGroupVersionKind(render.ListenerSetGVK.GroupVersion().WithKind("ListenerSetList"))
 	if err := r.List(ctx, sets); err != nil {

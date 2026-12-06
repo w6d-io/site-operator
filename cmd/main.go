@@ -51,7 +51,11 @@ func main() {
 	all := cache.ByObject{Namespaces: map[string]cache.Config{cache.AllNamespaces: {}}}
 	byObject := map[client.Object]cache.ByObject{&networkingv1.Ingress{}: all}
 	if cfg.EnableGatewayAPI {
-		for _, gvk := range []schema.GroupVersionKind{render.HTTPRouteGVK, render.ListenerSetGVK, render.GatewayGVK} {
+		gvks := []schema.GroupVersionKind{render.HTTPRouteGVK, render.GatewayGVK}
+		if cfg.EnableListenerSets {
+			gvks = append(gvks, render.ListenerSetGVK)
+		}
+		for _, gvk := range gvks {
 			u := &unstructured.Unstructured{}
 			u.SetGroupVersionKind(gvk)
 			byObject[u] = all
@@ -113,7 +117,7 @@ func main() {
 	}
 	_ = mgr.AddHealthzCheck("healthz", healthz.Ping)
 	_ = mgr.AddReadyzCheck("readyz", healthz.Ping)
-	log.Info("starting", "namespace", cfg.GatewayNamespace, "gatekit", cfg.GatekitURL, "gatewayAPI", cfg.EnableGatewayAPI, "gateways", cfg.Gateways, "zones", cfg.Zones)
+	log.Info("starting", "namespace", cfg.GatewayNamespace, "gatekit", cfg.GatekitURL, "gatewayAPI", cfg.EnableGatewayAPI, "listenerSets", cfg.EnableListenerSets, "gateways", cfg.Gateways, "zones", cfg.Zones)
 	if err := mgr.Start(ctrl.SetupSignalHandler()); err != nil {
 		log.Error(err, "manager exited")
 		os.Exit(1)

@@ -55,6 +55,12 @@ type Config struct {
 	// EnableGatewayAPI watches Gateway API objects and writes HTTPRoutes and
 	// ListenerSets for Zones with a gateway (needs the Gateway API CRDs).
 	EnableGatewayAPI bool
+	// EnableListenerSets lets Zones bring their own listener as a ListenerSet
+	// (tls issuer/secret) and counts ListenerSet listeners in the host checks.
+	// Off where the cluster cannot serve the ListenerSet CRD (GKE admits only the
+	// standard-channel Gateway API CRDs): such Zones are refused (ListenerSetsDisabled)
+	// and Zones use a Gateway listener (gateway.sectionName, tls default).
+	EnableListenerSets bool
 	// Gateways are the Gateway API Gateways (namespace/name) Zones may attach to:
 	// only ones whose policies put every route behind the WAF and CrowdSec.
 	Gateways []string
@@ -123,6 +129,7 @@ func Register(fs *flag.FlagSet) *Raw {
 	s(&r.GatekitURL, "gatekit-url", "http://gatekit:8080", "gatekit base URL")
 	fs.BoolVar(&r.EnableCertificates, "enable-certificates", env("enable-certificates", "true") == "true", "manage cert-manager Certificates")
 	fs.BoolVar(&r.EnableGatewayAPI, "enable-gateway-api", env("enable-gateway-api", "false") == "true", "manage HTTPRoutes and ListenerSets for Zones with a gateway")
+	fs.BoolVar(&r.EnableListenerSets, "enable-listenersets", env("enable-listenersets", "true") == "true", "with the Gateway API: manage Zone ListenerSets and watch ListenerSets (needs the ListenerSet CRD)")
 	s(&r.Gateways, "gateways", "", "comma-separated namespace/name of the Gateway API Gateways Zones may attach to")
 	s(&r.GatewayServicePortNumber, "gateway-service-port-number", "4455", "port number of the oathkeeper proxy Service (HTTPRoute backends)")
 	s(&r.RouteRequestTimeout, "route-request-timeout", "300s", "HTTPRoute request timeout (empty: the Gateway default)")
@@ -153,7 +160,7 @@ type Raw struct {
 	GatewayConfigVolume                                           string
 	GatewayConfigKey, GatewayRolloutTimeout                       string
 	Gateways, GatewayServicePortNumber, RouteRequestTimeout       string
-	EnableCertificates, EnableGatewayAPI                          bool
+	EnableCertificates, EnableGatewayAPI, EnableListenerSets      bool
 }
 
 // Load validates and converts the raw flags.
@@ -177,6 +184,7 @@ func (r *Raw) Load() (*Config, error) {
 		PausedRedirectURL:     r.PausedRedirectURL,
 		EnableCertificates:    r.EnableCertificates,
 		EnableGatewayAPI:      r.EnableGatewayAPI,
+		EnableListenerSets:    r.EnableListenerSets,
 		Gateways:              list(r.Gateways),
 		RouteRequestTimeout:   r.RouteRequestTimeout,
 		GatewayDeployment:     r.GatewayDeployment,

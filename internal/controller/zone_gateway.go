@@ -27,6 +27,9 @@ func (r *ZoneReconciler) checkGateway(zone *authv1.Zone) (string, string) {
 	if !slices.Contains(r.Config.Gateways, gw.Key()) {
 		return "GatewayNotAllowed", "gateway " + gw.Key() + " is not allowed (allowed: " + fmt.Sprint(r.Config.Gateways) + ")"
 	}
+	if zone.Spec.OwnListener() && !r.Config.EnableListenerSets {
+		return "ListenerSetsDisabled", "ListenerSets are disabled on this operator (--enable-listenersets): attach the zone to a Gateway listener (gateway.sectionName, tls default)"
+	}
 	if zone.Spec.OwnListener() && zone.Spec.TLS.Mode == authv1.ZoneTLSIssuer && !r.Config.EnableCertificates {
 		return "CertificatesDisabled", "certificates are disabled on this operator"
 	}
@@ -38,7 +41,7 @@ func (r *ZoneReconciler) checkGateway(zone *authv1.Zone) (string, string) {
 // the Gateway's own (tls default) or the Zone's ListenerSet (tls issuer/secret).
 func (r *ZoneReconciler) gateway(ctx context.Context, kids children, zone *authv1.Zone) error {
 	key := client.ObjectKey{Namespace: r.Config.GatewayNamespace, Name: render.ZoneName(zone)}
-	if !zone.Spec.OwnListener() && r.Config.EnableGatewayAPI {
+	if !zone.Spec.OwnListener() && r.Config.EnableGatewayAPI && r.Config.EnableListenerSets {
 		if err := kids.deleteKind(ctx, zone, render.ListenerSetGVK, key); err != nil {
 			return err
 		}

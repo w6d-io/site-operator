@@ -92,6 +92,13 @@ render ListenerSet `zone-<name>` (`*.<domain>`, the Zone Secret, routes from the
 namespace only) and routes attach to it (the gateway namespace needs the Gateway's
 `allowedListeners` label).
 
+Clusters that cannot serve the ListenerSet CRD (GKE admits only the standard-channel Gateway
+API CRDs) run with `--enable-listenersets=false` (env `SITE_OPERATOR_ENABLE_LISTENERSETS`):
+no ListenerSet is watched, cached or written, host collisions check the Gateway's own
+listeners only, and a Zone with `tls: issuer`/`secret` on a gateway is refused
+(`Validated=False ListenerSetsDisabled`); give such a Zone its own Gateway listener and
+`gateway.sectionName` with `tls: default`.
+
 Host collisions add the Gateway side: a foreign HTTPRoute naming the host, or a listener
 with that exact hostname on the Zone's Gateway (its own or a ListenerSet's: it wins the
 match), takes the host (`RouteReady=False HostTaken`); a foreign wildcard route only

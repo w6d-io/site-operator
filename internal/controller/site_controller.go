@@ -495,13 +495,15 @@ func (r *SiteReconciler) SetupWithManager(mgr ctrl.Manager) error {
 		// (listeners) re-checks every Site
 		rt := &unstructured.Unstructured{}
 		rt.SetGroupVersionKind(render.HTTPRouteGVK)
-		ls := &unstructured.Unstructured{}
-		ls.SetGroupVersionKind(render.ListenerSetGVK)
 		gw := &unstructured.Unstructured{}
 		gw.SetGroupVersionKind(render.GatewayGVK)
 		b = b.Watches(rt, handler.EnqueueRequestsFromMapFunc(r.sitesForRoute)).
-			Watches(ls, handler.EnqueueRequestsFromMapFunc(r.sitesForListenerSet)).
 			Watches(gw, handler.EnqueueRequestsFromMapFunc(r.sitesForZone))
+		if r.Config.EnableListenerSets {
+			ls := &unstructured.Unstructured{}
+			ls.SetGroupVersionKind(render.ListenerSetGVK)
+			b = b.Watches(ls, handler.EnqueueRequestsFromMapFunc(r.sitesForListenerSet))
+		}
 	}
 	return b.Complete(r)
 }

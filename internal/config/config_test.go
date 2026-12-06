@@ -40,3 +40,18 @@ func TestZonesFromEnv(t *testing.T) {
 		t.Fatalf("zones %v %v", c.Zones, err)
 	}
 }
+
+func TestListenerSets(t *testing.T) {
+	c, err := load(t)
+	if err != nil || !c.EnableListenerSets {
+		t.Fatalf("ListenerSets must default on: %v %v", c.EnableListenerSets, err)
+	}
+	c, err = load(t, "--enable-listenersets=false")
+	if err != nil || c.EnableListenerSets {
+		t.Fatalf("--enable-listenersets=false: %v %v", c.EnableListenerSets, err)
+	}
+	t.Setenv("SITE_OPERATOR_ENABLE_LISTENERSETS", "false")
+	if c, err = load(t); err != nil || c.EnableListenerSets {
+		t.Fatalf("SITE_OPERATOR_ENABLE_LISTENERSETS=false: %v %v", c.EnableListenerSets, err)
+	}
+}
